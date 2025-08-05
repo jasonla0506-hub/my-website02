@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Site Price Search Tool</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #feca57);
+            padding: 40px 30px;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+
+        .search-section {
+            padding: 40px 30px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .search-input {
+            flex: 1;
+            min-width: 300px;
+            padding: 18px 25px;
+            border: 3px solid #e0e6ed;
+            border-radius: 50px;
+            font-size: 18px;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .search-all-btn {
+            padding: 18px 35px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .search-all-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .search-all-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .sites-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .site-card {
+            background: white;
+            border: 3px solid #f1f3f5;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .site-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .site-card:hover::before {
+            left: 100%;
+        }
+
+        .site-card:hover {
+            transform: translateY(-5px);
+            border-color: #667eea;
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.2);
+        }
+
+        .site-logo {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .site-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .site-description {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .controls {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #667eea;
+        }
+
+        .checkbox-group label {
+            font-size: 16px;
+            color: #555;
+            cursor: pointer;
+        }
+
+        .tip {
+            background: #e8f4fd;
+            border: 2px solid #bee5eb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+            color: #0c5460;
+        }
+
+        .tip-icon {
+            font-size: 24px;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .tip-text {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .search-box {
+                flex-direction: column;
+            }
+            
+            .search-input {
+                min-width: auto;
+            }
+            
+            .sites-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+                gap: 15px;
+            }
+            
+            .site-card {
+                padding: 15px;
+            }
+            
+            .site-logo {
+                font-size: 2em;
+            }
+        }
+
+        .search-progress {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 4px;
+            background: #e0e6ed;
+            border-radius: 2px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛒 Multi-Site Price Search</h1>
+            <p>Search for products across multiple shopping sites instantly</p>
+        </div>
+
+        <div class="search-section">
+            <div class="search-box">
+                <input type="text" class="search-input" id="searchInput" 
+                       placeholder="Enter product name (e.g., iPhone 15, Nike Air Max, MacBook Pro...)">
+                <button class="search-all-btn" onclick="searchAllSites()">Search All Sites</button>
+            </div>
+
+            <div class="controls">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="newTabsCheck" checked>
+                    <label for="newTabsCheck">Open in new tabs</label>
+                </div>
+            </div>
+
+            <div class="sites-grid">
+                <div class="site-card" onclick="searchSite('https://www.amazon.com/s?k=', 'Amazon')">
+                    <span class="site-logo">📦</span>
+                    <div class="site-name">Amazon</div>
+                    <div class="site-description">Everything store</div>
+                </div>
+
+                <div class="site-card" onclick="searchSite('https://www.ebay.com/sch/i.html?_nkw=', 'eBay')">
+                    <span class="site-logo">🏷️</span>
+                    <div class="site-name">eBay</div>
+                    <div class="site-description">Auctions & deals</div>
+                </div>
+
+                <div class="site-card" onclick="searchSite('https://www.walmart.com/search?q=', 'Walmart')">
+                    <span class="site-logo">🏪</span>
+                    <div class="site-name">Walmart</div>
+                    <div class="site-description">Everyday low prices</div>
+                </div>
+
+                <div class="site-card" onclick="searchSite('https://www.target.com/s?searchTerm=', 'Target')">
+                    <span class="site-logo">🎯</span>
+                    <div class="site-name">Target</div>
+                    <div class="site-description">Expect more</div>
+                </div>
+
+                <div class="site-card" onclick="searchSite('https://www.bestbuy.com/site/searchpage.jsp?st=', 'Best Buy')">
+                    <span class="site-logo">⚡</span>
+                    <div class="site-name">Best Buy</div>
+                    <div class="site-description">Electronics specialist</div>
+                </div>
+
+                <div class="site-card" onclick="searchSite('https://www.newegg.com/p/pl?d=', 'Newegg')">
+                    <span class="site-logo">🖥️</span>
+                    <div class="site-name">Newegg</div>
+                    <div class="site-description">Tech & gaming</div>
+                </div>
+
+                <div class="site-card" onclick="searchSite('https://www.costco.com/CatalogSearch?keyword=', 'Costco')">
+                    <span class="site-logo">🏬</span>
+                    <div class="site-name">Costco</div>
+                    <div class="site-description">Bulk & wholesale</div>
+                </div>
+
+                <div class="site-card" onclick="searchSite('https://www.homedepot.com/s/', 'Home Depot')">
+                    <span class="site-logo">🔨</span>
+                    <div class="site-name">Home Depot</div>
+                    <div class="site-description">Home improvement</div>
+                </div>
+
+                <div class="site-card" onclick="searchSite('https://www.etsy.com/search?q=', 'Etsy')">
+                    <span class="site-logo">🎨</span>
+                    <div class="site-name">Etsy</div>
+                    <div class="site-description">Handmade & unique</div>
+                </div>
+
+                <div class="site-card" onclick="searchSite('https://www.overstock.com/search?keywords=', 'Overstock')">
+                    <span class="site-logo">💎</span>
+                    <div class="site-name">Overstock</div>
+                    <div class="site-description">Home & garden</div>
+                </div>
+
+                <div class="site-card" onclick="searchSite('https://www.wayfair.com/keyword.php?keyword=', 'Wayfair')">
+                    <span class="site-logo">🏠</span>
+                    <div class="site-name">Wayfair</div>
+                    <div class="site-description">Furniture & decor</div>
+                </div>
+
+                <div class="site-card" onclick="searchSite('https://www.zappos.com/search?term=', 'Zappos')">
+                    <span class="site-logo">👟</span>
+                    <div class="site-name">Zappos</div>
+                    <div class="site-description">Shoes & clothing</div>
+                </div>
+            </div>
+
+            <div class="search-progress" id="searchProgress">
+                <div>Opening search results...</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div id="progressText">0 of 0 sites opened</div>
+            </div>
+
+            <div class="tip">
+                <span class="tip-icon">💡</span>
+                <div class="tip-text">
+                    <strong>Pro Tips:</strong><br>
+                    • Click individual sites to search just that store<br>
+                    • Use "Search All Sites" to open multiple tabs at once<br>
+                    • Try specific product names for better results<br>
+                    • Compare prices across tabs to find the best deal
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const sites = [
+            { url: 'https://www.amazon.com/s?k=', name: 'Amazon' },
+            { url: 'https://www.ebay.com/sch/i.html?_nkw=', name: 'eBay' },
+            { url: 'https://www.walmart.com/search?q=', name: 'Walmart' },
+            { url: 'https://www.target.com/s?searchTerm=', name: 'Target' },
+            { url: 'https://www.bestbuy.com/site/searchpage.jsp?st=', name: 'Best Buy' },
+            { url: 'https://www.newegg.com/p/pl?d=', name: 'Newegg' },
+            { url: 'https://www.costco.com/CatalogSearch?keyword=', name: 'Costco' },
+            { url: 'https://www.homedepot.com/s/', name: 'Home Depot' },
+            { url: 'https://www.etsy.com/search?q=', name: 'Etsy' },
+            { url: 'https://www.overstock.com/search?keywords=', name: 'Overstock' },
+            { url: 'https://www.wayfair.com/keyword.php?keyword=', name: 'Wayfair' },
+            { url: 'https://www.zappos.com/search?term=', name: 'Zappos' }
+        ];
+
+        function getSearchTerm() {
+            const searchTerm = document.getElementById('searchInput').value.trim();
+            if (!searchTerm) {
+                alert('Please enter a product name to search for');
+                return null;
+            }
+            return encodeURIComponent(searchTerm);
+        }
+
+        function searchSite(baseUrl, siteName) {
+            const searchTerm = getSearchTerm();
+            if (!searchTerm) return;
+
+            const newTabs = document.getElementById('newTabsCheck').checked;
+            const url = baseUrl + searchTerm;
+            
+            if (newTabs) {
+                window.open(url, '_blank');
+            } else {
+                window.location.href = url;
+            }
+        }
+
+        function searchAllSites() {
+            const searchTerm = getSearchTerm();
+            if (!searchTerm) return;
+
+            const newTabs = document.getElementById('newTabsCheck').checked;
+            
+            if (!newTabs) {
+                alert('When searching all sites, new tabs will be opened automatically for the best experience.');
+            }
+
+            showProgress();
+            
+            let opened = 0;
+            const total = sites.length;
+
+            sites.forEach((site, index) => {
+                setTimeout(() => {
+                    const url = site.url + searchTerm;
+                    window.open(url, '_blank');
+                    opened++;
+                    updateProgress(opened, total);
+                    
+                    if (opened === total) {
+                        setTimeout(hideProgress, 1000);
+                    }
+                }, index * 200); // Stagger the openings by 200ms
+            });
+        }
+
+        function showProgress() {
+            document.getElementById('searchProgress').style.display = 'block';
+            updateProgress(0, sites.length);
+        }
+
+        function updateProgress(current, total) {
+            const progressFill = document.getElementById('progressFill');
+            const progressText = document.getElementById('progressText');
+            
+            const percentage = (current / total) * 100;
+            progressFill.style.width = percentage + '%';
+            progressText.textContent = `${current} of ${total} sites opened`;
+        }
+
+        function hideProgress() {
+            document.getElementById('searchProgress').style.display = 'none';
+        }
+
+        // Allow search on Enter key
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchAllSites();
+            }
+        });
+
+        // Sample search suggestions
+        const suggestions = [
+            'iPhone 15 Pro',
+            'Nike Air Jordan',
+            'MacBook Air M2',
+            'Samsung Galaxy S24',
+            'Sony WH-1000XM5',
+            'iPad Pro',
+            'Nintendo Switch',
+            'AirPods Pro',
+            'Dell XPS 13',
+            'Canon EOS R6'
+        ];
+
+        let currentSuggestion = 0;
+        const input = document.getElementById('searchInput');
+
+        setInterval(() => {
+            if (!input.value && document.activeElement !== input) {
+                input.placeholder = `Enter product name (e.g., ${suggestions[currentSuggestion]})`;
+                currentSuggestion = (currentSuggestion + 1) % suggestions.length;
+            }
+        }, 3000);
+    </script>
+</body>
+</html>
